@@ -27,7 +27,7 @@ Nothing touches your disks until a screen asks you to **type `YES`**. Every scre
 
 The console keyboard layout of the installed system, for example `us`, `de-latin1`, `fr`, `uk`. Press `/` and type to search.
 
-**Note:** this sets the console layout (`/etc/vconsole.conf`). Most desktops take it over, some do not. See [[Troubleshooting|Troubleshooting#wrong-keyboard-layout-on-the-desktop]] if the layout is wrong after login.
+It is used for the console, the desktop and the login screen. Hyprland, Niri and other window managers read their own config: set `kb_layout` there.
 
 ### Locale
 
@@ -40,7 +40,7 @@ The filesystem for the root partition (and for `/home`, if you format a separate
 | Choice | Pick it if |
 |---|---|
 | **ext4** (default) | you are not sure. Mature, fast, easy to repair. |
-| **btrfs** | you want compression, subvolumes or snapshots and know how to set them up. NaiadOS creates a plain btrfs without subvolumes. |
+| **btrfs** | you want automatic snapshots: every update can be undone from the GRUB menu. See [[btrfs and snapshots|Post-installation#btrfs-and-snapshots]]. |
 | **xfs** | you work with large files on big disks. An XFS partition cannot be shrunk later. |
 | **f2fs** | flash storage (SSD, NVMe, SD card), mostly for small or slow flash. |
 
@@ -124,6 +124,8 @@ The password of the `root` account. Asked twice. Use a different one than your u
 | i3, bspwm, Qtile | LightDM |
 
 The window managers come with a minimal setup (a bar, a launcher and a terminal) and their default config. They are a starting point to build on, not a finished desktop. If you have never used one, pick a desktop environment.
+
+The login screen gets the NaiadOS background. GNOME, Budgie, Cinnamon, MATE, KDE Plasma, Xfce, Sway and COSMIC start with the NaiadOS wallpaper. All NaiadOS wallpapers are in `/usr/share/backgrounds/naiados/`.
 
 **Audio:** `pipewire` (recommended), `pulseaudio` or `none`.
 

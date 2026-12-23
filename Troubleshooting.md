@@ -63,7 +63,7 @@ Windows Fast Startup or hibernation leaves the partition locked. In Windows, tur
 ### The install fails while installing packages
 
 - `invalid or corrupted package (PGP signature)` or `unknown trust`: the keyring is outdated. Run `pacman -Sy archlinux-keyring` and start the install again.
-- `failed retrieving file` or timeouts: a mirror is slow or down. Run the install again, or refresh the mirrors with `reflector --latest 10 --sort rate --save /etc/pacman.d/mirrorlist`.
+- `failed retrieving file` or timeouts: a mirror is slow or down. Run the install again, or refresh the mirrors with `reflector --latest 10 --protocol https --sort rate --save /etc/pacman.d/mirrorlist`.
 - `not enough free disk space`: the root partition is too small for the desktop you chose. Use a bigger partition. KDE Plasma and GNOME with their apps need about 10 GB.
 
 The full output is in `/var/log/naiadinstall.log`.
@@ -103,7 +103,11 @@ It must print `Found Windows Boot Manager` (or the other system). If it does not
 
 ### "Dependency failed for Kernel Core Pattern Register"
 
-Only on `linux-naiados-lts` after a manual install that skipped step 8 of [[Manual installation|Manual-installation#8-naiados-files-from-the-live-system]]. Harmless, but to get rid of it, boot the live stick, mount your root partition at `/mnt` and copy the two `systemd-coredump*.service.d` folders as shown there.
+Only on `linux-naiados-lts` after a manual install without `naiados-base`. Harmless. To get rid of it:
+
+```
+sudo pacman -S naiados-base
+```
 
 ### Black screen or console instead of the desktop
 
@@ -114,7 +118,7 @@ Only on `linux-naiados-lts` after a manual install that skipped step 8 of [[Manu
 
 ### Wrong keyboard layout on the desktop
 
-The installer sets the console layout. Set the desktop and login screen layout too, for example German:
+Systems installed with 1.0.5 beta or older only have the console layout. Set the desktop and login screen layout too, for example German:
 
 ```
 sudo localectl set-x11-keymap de
@@ -144,7 +148,7 @@ and a reboot.
 
 ### Wi-Fi unstable or not connecting with the iwd backend
 
-If you chose **NetworkManager (iwd backend)**, tell NetworkManager to use iwd, so it does not run wpa_supplicant next to it:
+Only on systems installed with 1.0.5 beta or older: if you chose **NetworkManager (iwd backend)**, tell NetworkManager to use iwd, so it does not run wpa_supplicant next to it:
 
 ```
 sudo tee /etc/NetworkManager/conf.d/wifi_backend.conf <<'END'
@@ -154,6 +158,10 @@ END
 sudo systemctl restart NetworkManager
 ```
 
+
+## An update broke the system (btrfs)
+
+On a btrfs install, boot the snapshot from before the update: GRUB > **NaiadOS snapshots**. Then follow [[Rolling back|Post-installation#rolling-back]].
 
 ## Repair from the live stick
 
@@ -186,3 +194,14 @@ Open an [issue](https://github.com/wvgaa/NaiadOS/issues) with:
 - for boot problems: `journalctl -b -1 -p 3` (errors of the previous boot)
 
 To get a log off the live system before rebooting, copy it to a second USB stick. Check the log for anything private before posting it.
+
+## "signature is unknown trust" or "invalid or corrupted package (PGP signature)" for naiados-repo
+
+NaiadOS 1.0 signs its packages with a new key. Systems installed with 1.0.5 beta or older still trust only the old one. Import the new key once, then update:
+
+```
+curl -LO https://raw.githubusercontent.com/wvgaa/NaiadOS/main/keyring/naiados-keyring/naiados.gpg
+sudo pacman-key --add naiados.gpg
+sudo pacman-key --lsign-key 85C1075A99559532063380186492612608BD3F01
+sudo pacman -Syu
+```

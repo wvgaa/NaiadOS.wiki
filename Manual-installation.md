@@ -1,6 +1,6 @@
 # Manual installation
 
-This is the Arch way: you run every step yourself. It follows the [Arch installation guide](https://wiki.archlinux.org/title/Installation_guide), with the NaiadOS parts added: the NaiadOS repository and key, the NaiadOS kernels and their initramfs presets, and the NaiadOS branding.
+This is the Arch way: you run every step yourself. It follows the [Arch installation guide](https://wiki.archlinux.org/title/Installation_guide), with the NaiadOS parts added: the NaiadOS repository and key, the NaiadOS kernels, and the NaiadOS branding.
 
 Read each step before you type it. Lines starting with `#` run as root, which you already are in the live system. Lines starting with `(chroot) #` run inside the new system.
 
@@ -26,7 +26,7 @@ Internet and clock:
 The NaiadOS key must be in the live keyring. It is added at boot. Check it:
 
 ```
-# pacman-key --list-keys D1D54F405F3F8A4FD67A6BC8D7900ED576F6C787
+# pacman-key --list-keys 85C1075A99559532063380186492612608BD3F01
 ```
 
 If this prints an error, wait a few seconds and try again, or run `systemctl start naiadinstall-keyring.service`. Then update the Arch keyring:
@@ -103,8 +103,10 @@ Leave out `swapon` if you have no swap partition.
 ## 5. Install the packages
 
 ```
-# pacstrap /mnt base linux-firmware naiados-keyring linux-naiados-lts mkinitcpio grub efibootmgr os-prober fuse3 networkmanager sudo nano
+# pacstrap /mnt base linux-firmware naiados-base linux-naiados-lts mkinitcpio grub efibootmgr os-prober fuse3 networkmanager sudo nano
 ```
+
+`naiados-base` does the NaiadOS part for you: it adds the NaiadOS repository to `/etc/pacman.conf`, so you get kernel updates, installs the signing key, the NaiadOS name and the fastfetch logo, and turns off two systemd units that fail on the LTS kernel.
 
 **Important:** run `pacstrap` **without `-K`**. Without it, the live system's keyring with the NaiadOS key is copied into the new system. With `-K` the new keyring does not know the NaiadOS key, and the NaiadOS kernel is refused as "unknown trust".
 
@@ -117,21 +119,9 @@ Add to the list as needed:
 | btrfs / XFS / F2FS root | `btrfs-progs` / `xfsprogs` / `f2fs-tools` |
 | Intel or AMD CPU microcode | `intel-ucode` or `amd-ucode` |
 | a desktop | see [[Post-installation|Post-installation#install-a-desktop]], or add it now |
+| NVIDIA driver or other DKMS modules | `linux-naiados-lts-headers` (or `linux-naiados-headers`) |
 
-## 6. Add the NaiadOS repository
-
-`pacstrap` does not copy the live system's `pacman.conf`. Add the repository to the new system, or it will never get NaiadOS kernel updates:
-
-```
-# cat >> /mnt/etc/pacman.conf <<'END'
-
-[naiados-repo]
-SigLevel = Required DatabaseOptional
-Server = https://github.com/wvgaa/naiados-repo/releases/download/x86_64
-END
-```
-
-## 7. fstab
+## 6. fstab
 
 ```
 # genfstab -U /mnt >> /mnt/etc/fstab
@@ -140,21 +130,7 @@ END
 
 Check that root, `/boot/efi` and swap are listed.
 
-## 8. NaiadOS files from the live system
-
-Branding, the fastfetch logo and a fix for the LTS kernel. Copy them before you chroot:
-
-```
-# cp /etc/os-release /mnt/etc/os-release
-# mkdir -p /mnt/etc/fastfetch /mnt/usr/share/pixmaps
-# cp /etc/fastfetch/naiados.txt /etc/fastfetch/config.jsonc /mnt/etc/fastfetch/
-# cp /usr/share/pixmaps/naiados.png /mnt/usr/share/pixmaps/
-# cp -r /etc/systemd/system/systemd-coredumpd.service.d /etc/systemd/system/systemd-coredump-register.service.d /mnt/etc/systemd/system/
-```
-
-The last line matters with `linux-naiados-lts`: it skips two systemd coredump units that need Linux 6.19 or newer. Without it you get "Dependency failed for Kernel Core Pattern Register" at every boot.
-
-## 9. Chroot
+## 7. Chroot
 
 ```
 # arch-chroot /mnt
@@ -193,39 +169,14 @@ Console keyboard layout, if not US:
 
 ### Initramfs
 
-**This step is NaiadOS-specific.** The NaiadOS kernels do not ship an mkinitcpio preset, so you write one per kernel. Without it no initramfs is built and the system does not boot.
-
-For `linux-naiados-lts`:
-
-```
-(chroot) # mkdir -p /etc/mkinitcpio.d
-(chroot) # cat > /etc/mkinitcpio.d/linux-naiados-lts.preset <<'END'
-ALL_config="/etc/mkinitcpio.conf"
-ALL_kver="/boot/vmlinuz-naiados-lts"
-PRESETS=("default")
-default_image="/boot/initramfs-naiados-lts.img"
-END
-```
-
-For `linux-naiados`, the same with `naiados` in place of `naiados-lts`:
-
-```
-(chroot) # cat > /etc/mkinitcpio.d/linux-naiados.preset <<'END'
-ALL_config="/etc/mkinitcpio.conf"
-ALL_kver="/boot/vmlinuz-naiados"
-PRESETS=("default")
-default_image="/boot/initramfs-naiados.img"
-END
-```
-
-On a btrfs root, add `btrfs` to the `BINARIES=()` line in `/etc/mkinitcpio.conf`. Then build:
+On a btrfs root, add `btrfs` to the `BINARIES=()` line in `/etc/mkinitcpio.conf`. Then rebuild the initramfs:
 
 ```
 (chroot) # mkinitcpio -P
 (chroot) # ls /boot
 ```
 
-`/boot` must contain `vmlinuz-naiados-lts` and `initramfs-naiados-lts.img` (or the `naiados` ones). From now on the kernel package rebuilds the initramfs by itself on every update.
+`/boot` must contain `vmlinuz-linux-naiados-lts` and `initramfs-linux-naiados-lts.img` (or the `linux-naiados` ones). The kernel package created them during `pacstrap`, and it keeps them up to date on every update.
 
 ### Users
 
@@ -256,7 +207,7 @@ Let GRUB find other systems (Windows, other Linux) and call itself NaiadOS:
 With **both** kernels, GRUB would boot the LTS by default. To boot the stable kernel first:
 
 ```
-(chroot) # echo 'GRUB_TOP_LEVEL="/boot/vmlinuz-naiados"' >> /etc/default/grub
+(chroot) # echo 'GRUB_TOP_LEVEL="/boot/vmlinuz-linux-naiados"' >> /etc/default/grub
 ```
 
 Install and generate the menu:
@@ -279,7 +230,7 @@ Do not overwrite it if it exists: it belongs to another system.
 
 **Note:** GRUB does not see Windows or another Linux on the first `grub-mkconfig` inside the chroot in some setups. Run `sudo grub-mkconfig -o /boot/grub/grub.cfg` once more after the first boot.
 
-## 10. Reboot
+## 8. Reboot
 
 ```
 (chroot) # exit

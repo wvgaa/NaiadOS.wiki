@@ -6,7 +6,7 @@ Mostly, on purpose. It uses the Arch repositories, pacman and the AUR, and the A
 
 ### Is it stable?
 
-Not yet. NaiadOS is in beta. 1.0 stable is planned for 31 December 2026. Until then, test it in a VM or on a spare machine and keep backups.
+Yes, since 1.0 (31 December 2026). It is a rolling release like Arch, so keep backups, and use btrfs if you want snapshots to roll back a bad update.
 
 ### Can I use it next to Windows?
 
@@ -18,7 +18,7 @@ No. NaiadOS is UEFI only. Almost every computer from 2012 on has UEFI.
 
 ### Why does Secure Boot have to be off?
 
-The NaiadOS bootloader and kernels are not signed with a key that the firmware trusts. Secure Boot support is not planned for 1.0.
+The NaiadOS bootloader and kernels are not signed with a key that the firmware trusts. NaiadOS 1.0 does not support Secure Boot.
 
 ### Does it work in a virtual machine?
 
@@ -26,7 +26,7 @@ Yes, with EFI turned on in the VM settings (VirtualBox: Settings > System > Enab
 
 ### Do NVIDIA graphics cards work?
 
-With the open-source nouveau driver, yes. The NVIDIA driver needs Arch's kernel for now, see [[Kernels|Kernels#dkms-and-nvidia]].
+Yes. nouveau works out of the box, and the NVIDIA driver installs with the kernel headers, see [[Kernels|Kernels#dkms-and-nvidia]].
 
 ### Which kernel should I choose?
 

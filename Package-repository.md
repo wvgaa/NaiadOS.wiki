@@ -6,7 +6,9 @@ NaiadOS uses the normal Arch repositories (`core`, `extra`, and `multilib` if yo
 |---|---|
 | `linux-naiados` | NaiadOS kernel, latest stable series |
 | `linux-naiados-lts` | NaiadOS kernel, LTS series |
+| `linux-naiados-headers`, `linux-naiados-lts-headers` | headers for DKMS modules (NVIDIA and others) |
 | `naiados-keyring` | the NaiadOS signing key |
+| `naiados-base` | for manual installs: repository entry, NaiadOS name and logo, LTS kernel fix |
 | `naiadcheck` | a system health check (updates, disk health, failed services, orphan packages) |
 
 The packages are hosted as a [GitHub release](https://github.com/wvgaa/naiados-repo/releases/tag/x86_64). The kernel build files (PKGBUILD, config, hooks) are in the [repository itself](https://github.com/wvgaa/naiados-repo).
@@ -51,13 +53,13 @@ pacman-key --list-keys 85C1075A99559532063380186492612608BD3F01
 The NaiadOS kernels and naiadcheck also work on a normal Arch install. Add the [pacman.conf block](#pacmanconf), then trust the key and install the keyring:
 
 ```
-curl -LO https://raw.githubusercontent.com/wvgaa/naiados-repo/main/naiados.gpg
+curl -LO https://raw.githubusercontent.com/wvgaa/NaiadOS/main/keyring/naiados-keyring/naiados.gpg
 sudo pacman-key --add naiados.gpg
 sudo pacman-key --lsign-key 85C1075A99559532063380186492612608BD3F01
 sudo pacman -Sy naiados-keyring
 ```
 
-Then install a kernel and write its preset as described in [[Kernels|Kernels#add-or-switch-a-kernel-after-the-install]].
+Then install a kernel as described in [[Kernels|Kernels#add-or-switch-a-kernel-after-the-install]].
 
 ## naiadcheck
 

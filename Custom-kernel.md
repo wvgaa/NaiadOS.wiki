@@ -49,8 +49,8 @@ When you exit, answer **Yes** to "save your new configuration". The build starts
 
 **Tips:**
 - Change little at a time. Turning off the wrong driver can leave you without a disk, keyboard or display. Keep the LTS fallback.
-- To name your kernel, set **General setup > Local version**. It is added to the version, for example `7.2.7-mykernel`, which you see with `uname -r`.
-- Your configuration is saved as `/boot/config-naiados-custom`. On the running system, `zcat /proc/config.gz` shows it too.
+- To name your kernel, set **General setup > Local version**. It is added to the version, for example `7.3.8-mykernel`, which you see with `uname -r`.
+- On the running system, `zcat /proc/config.gz` shows your configuration.
 
 ## After the install
 
@@ -60,4 +60,4 @@ The custom kernel is the first entry in GRUB, and the default. The prebuilt LTS 
 
 **It is not updated by pacman.** `linux-naiados-custom` is not in the NaiadOS repository, so `pacman -Syu` leaves it at the version you built. The prebuilt LTS fallback does get updates. To get a newer custom kernel, build it again from the PKGBUILDs in [naiados-repo](https://github.com/wvgaa/naiados-repo), or reinstall.
 
-Like the prebuilt kernels, it has no headers package, so DKMS modules (NVIDIA driver and others) do not build. See [[Kernels|Kernels#dkms-and-nvidia]].
+Its headers are installed too (`linux-naiados-custom-headers`), so DKMS modules like the NVIDIA driver build for it. See [[Kernels|Kernels#dkms-and-nvidia]].

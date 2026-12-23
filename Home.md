@@ -37,5 +37,3 @@ Everything that works on Arch works on NaiadOS. It uses the Arch repositories, p
 - Package repository: [wvgaa/naiados-repo](https://github.com/wvgaa/naiados-repo)
 - Bug reports: [Issues](https://github.com/wvgaa/NaiadOS/issues)
 - Website: [naiados.org](https://naiados.org)
-
-NaiadOS is still in beta. Test it in a VM or on a spare machine, and back up your data before installing next to another system.

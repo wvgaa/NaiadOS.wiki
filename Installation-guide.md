@@ -37,7 +37,7 @@ lsblk
 Look at the SIZE and MODEL columns. The stick is a whole disk like `/dev/sdb`, not a partition like `/dev/sdb1`. Then write the ISO:
 
 ```
-sudo dd if=naiados-1.0.5-beta-x86_64.iso of=/dev/sdX bs=4M status=progress oflag=sync
+sudo dd if=naiados-1.0-x86_64.iso of=/dev/sdX bs=4M status=progress oflag=sync
 ```
 
 Replace `/dev/sdX` with your stick. **Warning:** `dd` does not ask. If you give it your system disk, that disk is gone.
