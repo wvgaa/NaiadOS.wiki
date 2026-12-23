@@ -38,12 +38,12 @@ If it is missing (for example after a [[manual installation|Manual-installation]
 Every package is signed. pacman refuses a package that is not signed by the NaiadOS key.
 
 - Name: `NaiadOS Package Signing`
-- Fingerprint: `D1D5 4F40 5F3F 8A4F D67A 6BC8 D790 0ED5 76F6 C787`
+- Fingerprint: `85C1 075A 9955 9532 0633 8018 6492 6126 08BD 3F01`
 
 The key comes with the `naiados-keyring` package, so later key changes arrive as normal updates. Check that it is trusted:
 
 ```
-pacman-key --list-keys D1D54F405F3F8A4FD67A6BC8D7900ED576F6C787
+pacman-key --list-keys 85C1075A99559532063380186492612608BD3F01
 ```
 
 ## Using the repository on plain Arch
@@ -53,7 +53,7 @@ The NaiadOS kernels and naiadcheck also work on a normal Arch install. Add the [
 ```
 curl -LO https://raw.githubusercontent.com/wvgaa/naiados-repo/main/naiados.gpg
 sudo pacman-key --add naiados.gpg
-sudo pacman-key --lsign-key D1D54F405F3F8A4FD67A6BC8D7900ED576F6C787
+sudo pacman-key --lsign-key 85C1075A99559532063380186492612608BD3F01
 sudo pacman -Sy naiados-keyring
 ```
 
